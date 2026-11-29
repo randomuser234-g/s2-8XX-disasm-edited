@@ -18968,10 +18968,10 @@ Obj01_Index:	offsetTable
 ; loc_FC6C: Sonic_Main:
 Obj01_Init:
 		addq.b	#2,routine(a0)	; => Obj01_Control
-		move.b	#$13,$16(a0)	; this sets Sonic's collision height (2*pixels)
-		move.b	#9,$17(a0)
+		move.b	#$13,y_radius(a0)	; this sets Sonic's collision height (2*pixels)	;$16
+		move.b	#9,x_radius(a0)		; width ;$17
 		move.l	#MapUnc_Sonic,4(a0)
-		move.w	#$780,2(a0)
+		move.w	#$780,art_tile(a0)	;2 = art_tile
 		bsr.w	Adjust2PArtPointer
 		move.b	#2,$18(a0)
 		move.b	#$18,$19(a0)
@@ -20893,11 +20893,11 @@ SAnim_WalkRun:
 		addq.b	#1,d0		; is animation walking/running?
 		bne.w	SAnim_Roll	; if not,branch
 		moveq	#0,d0
-		move.b	$27(a0),d0
+		move.b	flip_angle(a0),d0	;$27
 		bne.w	SAnim_Tumble
 		moveq	#0,d1
-		move.b	$26(a0),d0	; get Sonic's angle
-		move.b	$22(a0),d2
+		move.b	angle(a0),d0	; get Sonic's angle		;$26
+		move.b	status(a0),d2	;	$22
 		andi.b	#1,d2		; is Sonic mirrored horizontally?
 		bne.s	+		; if yes,branch
 		not.b	d0		; reverse angle
@@ -20906,16 +20906,16 @@ SAnim_WalkRun:
 		bpl.s	+		; if angle is 0-$7F,branch
 		moveq	#3,d1
 +
-		andi.b	#$FC,1(a0)
+		andi.b	#$FC,render_flags(a0)	;1
 		eor.b	d1,d2
-		or.b	d2,1(a0)
-		btst	#5,$22(a0)
-		bne.w	SAnim_Push
+		or.b	d2,render_flags(a0)	;1
+		btst	#5,status(a0)	;$22 is sonic pushing?
+		bne.w	SAnim_Push	;if yes, branch
 		lsr.b	#4,d0		; divide angle by 16
 		andi.b	#6,d0		; angle must be 0,2,4 or 6
-		move.w	$14(a0),d2	; get Sonic's "speed" for animation purposes
-		bpl.s	+
-		neg.w	d2
+		move.w	inertia(a0),d2	; get Sonic's "speed" for animation purposes	;$14
+		bpl.s	+		; if positive, branch
+		neg.w	d2		; if negative, negate speed to make positive
 +
 		lea	(SonAni_RunFaster).l,a1	; use faster running animation
 		cmpi.w	#$A00,d2		; is Sonic at running speed?
@@ -20941,9 +20941,9 @@ SAnim_WalkRun:
 +
 		lsr.w	#8,d2
 		lsr.w	#1,d2
-		move.b	d2,$1E(a0)	; modify frame duration
+		move.b	d2,anim_frame_duration(a0)	; modify frame duration ;$1E
 		bsr.w	SAnim_Do2
-		add.b	d3,$1A(a0)	; modify frame number
+		add.b	d3,mapping_frame(a0)		; modify frame number ;$1A
 		rts
 ; ===========================================================================
 ; loc_10BD8:
